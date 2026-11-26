@@ -15,10 +15,46 @@ Keyin brauzerda oching: **http://localhost:5173**
 fayl sifatida yuklanadi, shuning uchun server shart emas. Lekin server orqali ochish
 tavsiya etiladi (rasm keshlash to'g'ri ishlaydi).
 
+## Tez yodlash tizimi (asosiy)
+
+Platformaning yuragi — **interval takrorlash** (Leitner tizimi). Savolni xohlagancha
+emas, aynan **unutish arafasida** qaytarib ko'rsatadi. Yodlashning eng tez usuli shu:
+bilgan savolingizga vaqt sarflamaysiz, unutayotganingizni esa o'tkazib yubormaysiz.
+
+Har bir savol o'z **qutisi** bo'yicha harakatlanadi:
+
+| Quti | Keyingi takror |
+|---|---|
+| 1 | ertaga |
+| 2 | 3 kundan keyin |
+| 3 | 7 kundan keyin |
+| 4 | 16 kundan keyin |
+| 5 | 35 kundan keyin — yodlangan hisoblanadi |
+
+To'g'ri javob — savol bir pog'ona yuqoriga chiqadi. Xato — nolga tushadi va **o'sha
+kuniyoq** qaytib keladi. Qaysi rejimda javob berishingizdan qat'i nazar hisobga olinadi.
+
+### «Bugun» paneli
+
+Bosh sahifadagi asosiy blok. Bir tugma bilan bugungi navbatni boshlaydi:
+muddati kelgan takrorlar + kunlik yangi ulush. Eng ko'p adashgan savollar navbat
+boshiga chiqadi.
+
+Panelda: kunlik halqa, **ketma-ket kunlar**, yodlangan va ko'rilgan savollar soni.
+
+### Imtihon sanasi rejasi
+
+Sanani kiritsangiz, qolgan savollarni qolgan kunlarga bo'lib, **kuniga nechta yangi
+savol kerakligini** hisoblaydi. Kunlik me'yoringiz yetarli bo'lsa yashil, yetmasa
+amber rangda ogohlantiradi — me'yorni o'sha yerdan oshirasiz.
+
 ## Rejimlar
 
 | Rejim | Tavsif |
 |---|---|
+| **Bugun** | Interval takrorlash navbati. Kundalik ish shu yerdan boshlanadi. |
+| **Tezkor mashq** | 25 savol, har biriga 10 soniya. Izoh yo'q, sakrash yo'q — tanib olish tezligini oshiradi. |
+| **Qiyin savollar** | 2 va undan ko'p marta adashgan savollaringiz. Vaqtni eng foydali sarflash joyi. |
 | **Imtihon** | Tasodifiy bilet (20 savol), 25 daqiqa, javob qulflanadi, izoh yo'q. 3-xatoda darhol to'xtaydi. |
 | **Aralash imtihon** | 1260 savoldan 20 tasi tasodifiy tanlanadi. Eng qiyin rejim. |
 | **Biletlar** | 1–63 bilet, o'rgatuvchi rejim: javobdan keyin to'g'ri variant va izoh ko'rsatiladi. |
@@ -191,7 +227,8 @@ so'ng `Ico.svg('nom', 24)` deb chaqiring. Mavzu ikonkasi `tools/classify.js` dag
 ```
 index.html          — sahifa
 css/style.css       — dizayn (qorong'i/yorug' mavzu)
-js/app.js           — butun mantiq
+js/app.js— butun mantiq
+js/srs.js           — interval takrorlash (Leitner), kunlik navbat va imtihon rejasi
 js/icons.js         — SVG ikonkalar to'plami (emoji yo'q)
 data/questions.js   — 1260 savol, 3 til birlashtirilgan (3.3 MB)
 data/topics.js      — savol -> mavzu xaritasi (20 mavzu)

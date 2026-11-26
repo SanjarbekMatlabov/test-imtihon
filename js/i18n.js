@@ -16,6 +16,46 @@ var STR = {
 
   badgeMain:      { l: 'ASOSIY',   c: 'АСОСИЙ',   r: 'ГЛАВНОЕ' },
 
+  /* ---------- "Bugun" paneli: tez yodlash ---------- */
+  todayTitle:     { l: 'Bugun', c: 'Бугун', r: 'Сегодня' },
+  todaySub:       { l: '{d} ta takror · {n} ta yangi savol. Yodda qolishi uchun aynan shu bugun ishlanishi kerak.',
+                    c: '{d} та такрор · {n} та янги савол. Ёдда қолиши учун айнан шу бугун ишланиши керак.',
+                    r: '{d} на повторение · {n} новых. Именно сегодня — чтобы отложилось в памяти.' },
+  todayDone:      { l: 'Bugungi reja bajarildi. Xohlasangiz qo‘shimcha mashq qiling.',
+                    c: 'Бугунги режа бажарилди. Хоҳласангиз қўшимча машқ қилинг.',
+                    r: 'План на сегодня выполнен. При желании — дополнительная практика.' },
+  todayStart:     { l: 'Boshlash', c: 'Бошлаш', r: 'Начать' },
+  todayExtra:     { l: 'Qo‘shimcha mashq', c: 'Қўшимча машқ', r: 'Ещё практика' },
+  modeToday:      { l: 'Bugungi takror', c: 'Бугунги такрор', r: 'Повторение на сегодня' },
+
+  stStreak:       { l: 'kun ketma-ket', c: 'кун кетма-кет', r: 'дней подряд' },
+  stLearned:      { l: 'yodlangan', c: 'ёдланган', r: 'выучено' },
+  stSeen:         { l: 'ko‘rilgan', c: 'кўрилган', r: 'пройдено' },
+
+  cfgExam:        { l: 'Imtihon sanasi', c: 'Имтиҳон санаси', r: 'Дата экзамена' },
+  cfgDaily:       { l: 'Kuniga yangi', c: 'Кунига янги', r: 'Новых в день' },
+  planLine:       { l: 'Imtihongacha {d} kun — kuniga {n} ta yangi savol ulgurishingiz kerak.',
+                    c: 'Имтиҳонгача {d} кун — кунига {n} та янги савол улгуришингиз керак.',
+                    r: 'До экзамена {d} дн. — нужно осваивать по {n} новых вопросов в день.' },
+  planToday:      { l: 'Imtihon bugun. Omad!', c: 'Имтиҳон бугун. Омад!', r: 'Экзамен сегодня. Удачи!' },
+  planAsk:        { l: 'Imtihon sanasini belgilang — kunlik rejani o‘zim hisoblab beraman.',
+                    c: 'Имтиҳон санасини белгиланг — кунлик режани ўзим ҳисоблаб бераман.',
+                    r: 'Укажите дату экзамена — рассчитаю дневной план сам.' },
+
+  secExam:        { l: 'Imtihon rejimlari', c: 'Имтиҳон режимлари', r: 'Режимы экзамена' },
+
+  modeDrill:      { l: 'Tezkor mashq', c: 'Тезкор машқ', r: 'Блиц' },
+  modeDrillP:     { l: '{n} ta savol, har biriga {s} soniya. Javobni o‘ylamay topish tezligini oshiradi.',
+                    c: '{n} та савол, ҳар бирига {s} сония. Жавобни ўйламай топиш тезлигини оширади.',
+                    r: '{n} вопросов, по {s} секунд на каждый. Разгоняет скорость узнавания.' },
+  modeHard:       { l: 'Qiyin savollar', c: 'Қийин саволлар', r: 'Трудные вопросы' },
+  modeHardP:      { l: 'Siz ko‘p adashgan {n} ta savol. Vaqtni aynan shularga sarflash eng foydali.',
+                    c: 'Сиз кўп адашган {n} та савол. Вақтни айнан шуларга сарфлаш энг фойдали.',
+                    r: '{n} вопросов, где вы чаще всего ошибались. Время выгоднее тратить именно на них.' },
+  modeHardNo:     { l: 'Hali qiyin savol to‘planmagan. Bir-ikki mashqdan keyin paydo bo‘ladi.',
+                    c: 'Ҳали қийин савол тўпланмаган. Бир-икки машқдан кейин пайдо бўлади.',
+                    r: 'Трудные вопросы ещё не накопились. Появятся после пары тренировок.' },
+
   modeExam:       { l: 'Imtihon',  c: 'Имтиҳон',  r: 'Экзамен' },
   modeExamP:      { l: 'Tasodifiy bilet, {m} daqiqa taymer, javob qulflanadi. {k}-xatoda imtihon to‘xtaydi.',
                     c: 'Тасодифий билет, {m} дақиқа таймер, жавоб қулфланади. {k}-хатода имтиҳон тўхтайди.',

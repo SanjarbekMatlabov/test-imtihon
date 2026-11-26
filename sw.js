@@ -1,5 +1,5 @@
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = 'yhq-shell-' + VERSION;
 const IMG = 'yhq-img';
 
@@ -10,6 +10,7 @@ const SHELL_FILES = [
   './css/style.css',
   './js/icons.js',
   './js/i18n.js',
+  './js/srs.js',
   './js/pwa.js',
   './js/app.js',
   './data/questions.js',

@@ -11,6 +11,8 @@ var QTOPIC = window.QTOPIC || {};     // savol id -> mavzu id
 var EXAM_COUNT = 20;          // imtihondagi savollar soni
 var EXAM_SECONDS = 25 * 60;   // 25 daqiqa
 var MAX_ERRORS = 2;           // 2 tagacha xatoga ruxsat, 3-chisida yiqiladi
+var DRILL_COUNT = 25;         // tezkor mashqdagi savollar soni
+var DRILL_SECONDS = 10;       // tezkor mashqda bitta savolga beriladigan vaqt
 
 /* ---------------- saqlash ---------------- */
 var SKEY = 'yhq_b_state_v1';
@@ -138,6 +140,9 @@ function start(mode, opts) {
   else if (mode === 'ticket') list = byTicket(opts.ticket);
   else if (mode === 'marathon') list = Q.slice();
   else if (mode === 'topic')  list = byTopic(opts.topic);
+  else if (mode === 'today')  list = SRS.queue(Q);            // bugungi takror navbati
+  else if (mode === 'hard')   list = SRS.hardest(Q, 30);      // eng ko'p adashganlar
+  else if (mode === 'drill')  list = shuffle(Q).slice(0, DRILL_COUNT);
   else if (mode === 'mistakes') {
     var ids = Object.keys(S.mistakes);
     list = Q.filter(function (q) { return ids.indexOf(q.id) >= 0; });
@@ -147,6 +152,7 @@ function start(mode, opts) {
   var timed = (mode === 'exam' || mode === 'mixed');
   var ans = new Array(list.length).fill(-1);
   var idx = 0;
+  var drill = (mode === 'drill');                  // tezkor mashq: har savolga sanoq
 
   // bilet va mavzuda: avval yechilgan savollar yashil holda tiklanadi,
   // "Boshidan" bosilgan bo'lsa (opts.fresh) toza boshlanadi
@@ -181,10 +187,13 @@ function start(mode, opts) {
     ans: ans,
     instant: !timed,
     timed: timed,
+    drill: drill,
     left: EXAM_SECONDS,
+    tick: DRILL_SECONDS,
     dead: false,
     timer: null
   };
+  if (drill) startDrillTick();
   if (timed) {
     ses.timer = setInterval(function () {
       ses.left--;
@@ -197,6 +206,32 @@ function start(mode, opts) {
     }, 1000);
   }
   renderExam();
+}
+
+/* tezkor mashq: har bir savolga sanoq. Vaqt tugasa javobsiz oldinga o'tadi. */
+function startDrillTick() {
+  if (ses.timer) clearInterval(ses.timer);
+  ses.tick = DRILL_SECONDS;
+  ses.timer = setInterval(function () {
+    if (!ses || ses.dead) return;
+    ses.tick--;
+    var b = el('tick');
+    if (b) {
+      b.style.width = (ses.tick / DRILL_SECONDS * 100) + '%';
+      b.className = 'tick-fill' + (ses.tick <= 3 ? ' crit' : '');
+    }
+    if (ses.tick <= 0) {
+      clearInterval(ses.timer); ses.timer = null;
+      if (ses.ans[ses.idx] < 0) {                 // javob bermadi — xato deb qayd etamiz
+        var q = ses.list[ses.idx];
+        S.mistakes[q.id] = (S.mistakes[q.id] || 0) + 1;
+        delete S.solved[q.id];
+        if (window.SRS) SRS.grade(q.id, false);
+        save();
+      }
+      next();
+    }
+  }, 1000);
 }
 
 function errorCount() {
@@ -232,6 +267,7 @@ function answer(i) {
     S.solved[q.id] = 1;                          // mavzu progressi uchun
     if (ses.mode === 'mistakes') delete S.mistakes[q.id];
   }
+  if (window.SRS) SRS.grade(q.id, ok);           // keyingi takror muddatini belgilaydi
   save();
 
   if (ses.timed && errorCount() > MAX_ERRORS) {
@@ -239,6 +275,14 @@ function answer(i) {
     setTimeout(function () { finish('xato'); }, 650);
     return;
   }
+  // tezkor mashqda javobdan keyin darhol keyingisiga o'tamiz
+  if (ses.drill) {
+    if (ses.timer) { clearInterval(ses.timer); ses.timer = null; }
+    renderExam();
+    setTimeout(function () { if (ses && !ses.dead) next(); }, ok ? 350 : 1100);
+    return;
+  }
+
   renderExam();
 
   // o'rgatuvchi rejimda to'g'ri javobdan keyin avtomatik oldinga
@@ -249,6 +293,7 @@ function answer(i) {
 function go(i) {
   if (!ses || i < 0 || i >= ses.list.length) return;
   ses.idx = i;
+  if (ses.drill) { renderExam(); startDrillTick(); return; }
   if (ses.mode === 'marathon') { S.marathon = i; save(); }
   else {
     var k = posKey(ses.mode, { ticket: ses.ticket, topic: ses.topic });
@@ -305,6 +350,9 @@ function renderExam() {
             : ses.mode === 'ticket' ? T('titleTicket', { t: ses.ticket })
             : ses.mode === 'marathon' ? T('modeMarathon')
             : ses.mode === 'topic' ? topicName(ses.topic)
+            : ses.mode === 'today' ? T('modeToday')
+            : ses.mode === 'hard'  ? T('modeHard')
+            : ses.mode === 'drill' ? T('modeDrill')
             : T('titleMistakes');
 
   // o'rgatuvchi rejimlarda: nechta savol yechilgani va boshidan boshlash tugmasi
@@ -318,9 +366,16 @@ function renderExam() {
            '</div>';
   }
 
+  // tezkor mashqda har savol uchun kamayib boruvchi chiziq
+  var tick = ses.drill
+    ? '<div class="tick"><i id="tick" class="tick-fill" style="width:' +
+      (ses.tick / DRILL_SECONDS * 100) + '%"></i></div>'
+    : '';
+
   var bar =
     '<div class="bar">' +
       (ses.timed ? '<div class="timer" id="timer">' + mm(ses.left) + '</div>' : '') +
+      tick +
       '<div class="counter"><b>' + (ses.idx + 1) + '</b> / ' + ses.list.length + '</div>' +
       lives + prog +
       '<div class="spacer"></div>' +
@@ -328,9 +383,9 @@ function renderExam() {
       '<button class="chip" onclick="App.quit()">' + esc(T('quit')) + '</button>' +
     '</div>';
 
-  // navigator (marafonda 1260 ta tugma chizmaymiz)
+  // navigator (marafonda 1260 ta tugma chizmaymiz, tezkor mashqda sakrash yo'q)
   var nav = '';
-  if (ses.list.length <= 60) {
+  if (ses.list.length <= 60 && !ses.drill) {
     nav = '<div class="nav-grid">';
     for (var n = 0; n < ses.list.length; n++) {
       var a = ses.ans[n], cls = 'nv';
@@ -355,7 +410,7 @@ function renderExam() {
   }).join('');
 
   var izoh = '';
-  if (reveal && L(q.ex)) {
+  if (reveal && !ses.drill && L(q.ex)) {
     izoh = '<div class="izoh"><b>' + esc(T('izoh')) + '</b>' + esc(L(q.ex)) + '</div>';
   }
 
@@ -504,6 +559,7 @@ function home() {
 
   var mist = Object.keys(S.mistakes).length;
   var rate = S.exams ? Math.round(S.passed / S.exams * 100) : 0;
+  var hardCount = window.SRS ? SRS.hardest(Q, 999).length : 0;
 
   var tk = '';
   var TC = 2 * Math.PI * 17;                       // bilet halqasining aylanasi
@@ -530,13 +586,22 @@ function home() {
     '<section class="hero">' +
       '<h1>' + esc(T('hero1')) + '<br><span>' + esc(T('hero2')) + '</span></h1>' +
       '<p>' + esc(T('heroP', { q: Q.length, n: EXAM_COUNT, m: EXAM_SECONDS / 60, e: MAX_ERRORS })) + '</p>' +
-      '<div class="stats">' +
-        '<div class="stat"><b>' + S.exams + '</b><small>' + esc(T('statExams')) + '</small></div>' +
-        '<div class="stat"><b>' + rate + '%</b><small>' + esc(T('statPass')) + '</small></div>' +
-        '<div class="stat"><b>' + mist + '</b><small>' + esc(T('statErr')) + '</small></div>' +
-      '</div>' +
     '</section>' +
 
+    todayPanel() +
+
+    '<div class="modes">' +
+      '<button class="mode" onclick="App.start(\'drill\')">' +
+        '<div class="ic">' + Ico.svg('drill', 28) + '</div><h3>' + esc(T('modeDrill')) + '</h3>' +
+        '<p>' + esc(T('modeDrillP', { n: DRILL_COUNT, s: DRILL_SECONDS })) + '</p></button>' +
+
+      '<button class="mode' + (hardCount ? '' : ' off') + '"' +
+        (hardCount ? ' onclick="App.start(\'hard\')"' : ' disabled') + '>' +
+        '<div class="ic">' + Ico.svg('hard', 28) + '</div><h3>' + esc(T('modeHard')) + '</h3>' +
+        '<p>' + esc(hardCount ? T('modeHardP', { n: hardCount }) : T('modeHardNo')) + '</p></button>' +
+    '</div>' +
+
+    '<div class="sec-title">' + esc(T('secExam')) + '</div>' +
     '<div class="modes">' +
       '<button class="mode hero-mode" onclick="App.randomExam()">' +
         '<span class="badge">' + esc(T('badgeMain')) + '</span>' +
@@ -569,6 +634,82 @@ function home() {
 
   window.scrollTo(0, 0);
 }
+
+/* ---------------- "Bugun" paneli ----------------
+   Tez yodlashning yuragi: bugun nechta savol takrorlanishi kerakligini
+   hisoblab, bitta tugma bilan shu navbatni boshlab beradi. */
+function todayPanel() {
+  if (!window.SRS) return '';
+  var c = SRS.counts(Q), st = SRS.stats(), pl = SRS.plan(Q);
+  var goal = st.newPerDay;
+  var donePct = Math.min(100, Math.round(st.dayCount / goal * 100));
+  var qlen = c.due + Math.max(0, goal - st.dayCount);     // bugun ishlanadigan taxminiy son
+  var C = 2 * Math.PI * 34;
+
+  var ring =
+    '<div class="tday-ring">' +
+      '<svg width="86" height="86">' +
+        '<circle cx="43" cy="43" r="34" fill="none" stroke="var(--line)" stroke-width="8"></circle>' +
+        '<circle cx="43" cy="43" r="34" fill="none" stroke="var(--accent)" stroke-width="8" ' +
+          'stroke-linecap="round" stroke-dasharray="' + C + '" ' +
+          'stroke-dashoffset="' + (C - C * donePct / 100) + '" transform="rotate(-90 43 43)"></circle>' +
+      '</svg>' +
+      '<span>' + st.dayCount + '<small>/' + goal + '</small></span>' +
+    '</div>';
+
+  // imtihon sanasi va kunlik reja
+  var planLine;
+  if (pl.hasDate) {
+    planLine = '<div class="tday-plan' + (pl.onTrack ? '' : ' off') + '">' +
+        Ico.svg(pl.onTrack ? 'check' : 'warn', 16) +
+        '<span>' + esc(pl.daysLeft > 0
+            ? T('planLine', { d: pl.daysLeft, n: pl.needPerDay })
+            : T('planToday')) + '</span>' +
+      '</div>';
+  } else {
+    planLine = '<div class="tday-plan"><span>' + esc(T('planAsk')) + '</span></div>';
+  }
+
+  var sel = [15, 30, 50, 80, 120].map(function (n) {
+    return '<option value="' + n + '"' + (n === goal ? ' selected' : '') + '>' + n + '</option>';
+  }).join('');
+
+  return '<section class="tday">' +
+      '<div class="tday-main">' +
+        ring +
+        '<div class="tday-body">' +
+          '<h2>' + esc(T('todayTitle')) + '</h2>' +
+          '<p>' + esc(c.due || c.fresh
+              ? T('todaySub', { d: c.due, n: Math.max(0, goal - st.dayCount) })
+              : T('todayDone')) + '</p>' +
+          '<div class="tday-acts">' +
+            (qlen > 0
+              ? '<button class="btn" onclick="App.start(\'today\')">' + Ico.svg('next', 17) + esc(T('todayStart')) + '</button>'
+              : '<button class="btn ghost" onclick="App.start(\'mixed\')">' + esc(T('todayExtra')) + '</button>') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="tday-stats">' +
+        '<div><b>' + st.streak + '</b><small>' + esc(T('stStreak')) + '</small></div>' +
+        '<div><b>' + c.learned + '</b><small>' + esc(T('stLearned')) + '</small></div>' +
+        '<div><b>' + c.seen + ' / ' + c.total + '</b><small>' + esc(T('stSeen')) + '</small></div>' +
+        '<div><b>' + rateOf() + '%</b><small>' + esc(T('statPass')) + '</small></div>' +
+      '</div>' +
+
+      '<div class="tday-cfg">' +
+        '<label>' + esc(T('cfgExam')) +
+          '<input type="date" id="examDate" value="' + SRS.examDateISO() + '" ' +
+            'onchange="App.setExam(this.value)">' +
+        '</label>' +
+        '<label>' + esc(T('cfgDaily')) +
+          '<select onchange="App.setDaily(this.value)">' + sel + '</select>' +
+        '</label>' +
+      '</div>' +
+      planLine +
+    '</section>';
+}
+function rateOf() { return S.exams ? Math.round(S.passed / S.exams * 100) : 0; }
 
 /* mavzu kartochkalari — kichik halqa diagramma bilan */
 function topicCards() {
@@ -635,7 +776,9 @@ document.addEventListener('keydown', function (e) {
 /* ---------------- ishga tushirish ---------------- */
 window.App = {
   start: start, answer: answer, go: go, next: next, home: home, quit: quit,
-  randomExam: randomExam, askYes: askOk, askNo: askNo, restart: restart
+  randomExam: randomExam, askYes: askOk, askNo: askNo, restart: restart,
+  setExam: function (v) { SRS.setExamDate(v); home(); },
+  setDaily: function (v) { SRS.setNewPerDay(+v); home(); }
 };
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -645,6 +788,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
   if (window.I18N) I18N.set(S.lang || 'l');
+  if (window.SRS) SRS.init(S, save);        // interval takrorlash tizimini ulaymiz
   setTheme(S.theme || 'dark');
   setLang(S.lang || 'l');
   if (window.PWA) PWA.register();

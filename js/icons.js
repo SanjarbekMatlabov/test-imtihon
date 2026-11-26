@@ -57,6 +57,12 @@ var P = {
   mistakes: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4"/>',
   // savol belgisi
   warn:     '<circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.7-2.6 2.7"/><path d="M12 16.8h.01"/>',
+  // chaqmoq — tezkor mashq
+  drill:    '<path d="M13.2 2.4 4.6 13.4h6.1l-.9 8.2 8.6-11h-6.1Z"/>',
+  // o'sib boruvchi ustunlar — qiyin savollar
+  hard:     '<path d="M3 20.6h18"/><path d="M6.4 20.6v-5M11 20.6V9.4M15.6 20.6v-7.4M20.2 20.6V4.4"/>',
+  // alanga — ketma-ket kunlar
+  flame:    '<path d="M12 2.6c3.2 2.6 4.8 5.4 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-1.3.4-2.5 1.1-3.5.3 1.1 1 1.9 1.9 2.1-.3-2.4.6-5.1 1.8-7Z"/>',
 
   /* --- oflayn / o'rnatish --- */
   // telefon
