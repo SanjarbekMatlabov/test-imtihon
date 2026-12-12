@@ -64,6 +64,14 @@ var P = {
   // alanga — ketma-ket kunlar
   flame:    '<path d="M12 2.6c3.2 2.6 4.8 5.4 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-1.3.4-2.5 1.1-3.5.3 1.1 1 1.9 1.9 2.1-.3-2.4.6-5.1 1.8-7Z"/>',
 
+  /* --- rasmni kattalashtirish --- */
+  plus:     '<path d="M12 5v14M5 12h14"/>',
+  minus:    '<path d="M5 12h14"/>',
+  close:    '<path d="M6 6l12 12M18 6 6 18"/>',
+  reset:    '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 4.4v4.4h4.4"/>',
+  // lupa — rasmni bosib kattalashtirish mumkinligini bildiradi
+  magnify:  '<circle cx="10.6" cy="10.6" r="6.8"/><path d="m15.6 15.6 4.8 4.8"/><path d="M10.6 7.8v5.6M7.8 10.6h5.6"/>',
+
   /* --- oflayn / o'rnatish --- */
   // telefon
   phone:    '<rect x="6" y="2.2" width="12" height="19.6" rx="2.6"/><path d="M10.6 18.6h2.8"/>',

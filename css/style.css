@@ -92,6 +92,26 @@ img{max-width:100%;display:block}
 .tday-plan.off{color:var(--accent)}
 .tday-plan svg{flex:0 0 auto}
 
+/* ---------- rasmni kattalashtirish oynasi ---------- */
+body.zoom-open{overflow:hidden}
+.zoom{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;
+  background:rgba(6,9,14,.94);backdrop-filter:blur(4px)}
+.zoom.on{display:flex;animation:fade .15s ease}
+.zoom-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;flex:0 0 auto}
+.zoom-btn{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;
+  background:rgba(255,255,255,.09);color:#fff;transition:.14s}
+.zoom-btn:hover{background:rgba(255,255,255,.19)}
+.zoom-btn.close{margin-left:auto;background:rgba(239,68,68,.22)}
+.zoom-btn.close:hover{background:rgba(239,68,68,.4)}
+.zoom-pct{color:#fff;font-size:13px;font-weight:700;min-width:50px;text-align:center;
+  font-variant-numeric:tabular-nums}
+.zoom-stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:0 14px}
+.zoom-stage img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;
+  border-radius:10px;cursor:zoom-in;transform-origin:center;will-change:transform;
+  -webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.zoom-hint{text-align:center;color:rgba(255,255,255,.5);font-size:12px;padding:12px 14px 16px;flex:0 0 auto}
+@media(max-width:600px){ .zoom-hint{font-size:11px;padding:9px 12px 12px} }
+
 /* tezkor mashq: savol ustidagi kamayuvchi chiziq */
 .tick{flex:1;min-width:90px;max-width:260px;height:7px;border-radius:5px;background:var(--surface2);overflow:hidden}
 .tick-fill{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width 1s linear}
@@ -154,8 +174,10 @@ img{max-width:100%;display:block}
 .nv.ok.cur,.nv.bad.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 
 /* ---------- imtihon ekrani: bitta sahifaga sig'adi, aylantirish yo'q ---------- */
-body.exam-view{overflow:hidden}
-body.exam-view .wrap{height:100dvh;max-width:1280px;display:flex;flex-direction:column;padding-bottom:10px}
+/* Maqsad — hammasi bitta ekranda. Lekin juda uzun savol + 5 variant + izoh
+   sig'masa, ichki aylantirgich chiqarish o'rniga sahifaning o'zi aylanadi:
+   bitta aylantirgich ikkitadan tushunarliroq. */
+body.exam-view .wrap{min-height:100dvh;max-width:1280px;display:flex;flex-direction:column;padding-bottom:10px}
 body.exam-view .top{padding:10px 0 12px}
 body.exam-view #view{flex:1;min-height:0;display:flex;flex-direction:column}
 body.exam-view .bar{position:static;margin-bottom:10px;flex:0 0 auto}
@@ -173,10 +195,22 @@ body.exam-view .hint{margin-top:9px;flex:0 0 auto}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--sh)}
 .qmeta{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;font-weight:700;flex:0 0 auto}
 .qtext{font-size:clamp(15px,1.15vh + 10px,19px);line-height:1.45;font-weight:600;margin-bottom:14px;flex:0 0 auto}
-/* oq fon faqat rasmning o'zida bo'lsin, butun ustunni egallamasin */
-.qimg{flex:1;min-height:0;display:grid;place-items:center}
-.qimg img{max-height:100%;max-width:100%;width:auto;object-fit:contain;background:#fff;border-radius:10px}
-.opts{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding-right:2px}
+/* Rasm konteyneridan hech qachon toshmasligi kerak.
+   max-height:100% flex ichida ishonchsiz — shuning uchun rasmni absolyut
+   joylashtirib, object-fit bilan aniq joyga sig'diramiz. */
+.qimg{flex:1;min-height:0;position:relative;cursor:zoom-in}
+.qimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  background:#fff;border-radius:10px;cursor:zoom-in}
+/* bosib kattalashtirish mumkinligini bildiruvchi belgi */
+.qimg:after{content:"";position:absolute;right:8px;bottom:8px;width:26px;height:26px;
+  border-radius:7px;background:rgba(14,17,22,.62) no-repeat center/15px;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10.6' cy='10.6' r='6.8'/%3E%3Cpath d='m15.6 15.6 4.8 4.8M10.6 7.8v5.6M7.8 10.6h5.6'/%3E%3C/svg%3E")}
+/* Variantlarda ichki aylantirgich bo'lmaydi — ular doim to'liq ko'rinadi.
+   Sig'masa shrift va oraliq o'zi kichrayadi, o'ta kam holatda sahifa aylanadi. */
+.opts{display:flex;flex-direction:column;gap:8px;min-height:0}
+/* variant ko'p bo'lsa (5 ta) zichroq joylashadi */
+.opts:has(.opt:nth-child(5)){gap:6px}
+.opts:has(.opt:nth-child(5)) .opt{padding:9px 13px;font-size:clamp(13px,.75vh + 8.5px,14.5px)}
 .opt{display:flex;gap:11px;align-items:flex-start;text-align:left;background:var(--surface2);border:1.5px solid transparent;border-radius:11px;padding:11px 14px;transition:.14s;line-height:1.4;font-size:clamp(13.5px,.85vh + 9px,15px)}
 .opt:hover:not(.dis){border-color:var(--accent);transform:translateX(3px)}
 .opt.dis{cursor:default}
@@ -261,7 +295,9 @@ body.exam-view .acts{margin-top:14px}
   body.exam-view .card{display:block}
   .qgrid{display:block}
   .qcol-r{margin-top:14px}
-  .qimg{max-height:44vh}
+  /* ustma-ust maketda flex yo'q — rasmga aniq balandlik beramiz,
+     aks holda absolyut joylashgan rasm nolga yig'iladi */
+  .qimg{height:42vh;max-height:42vh;flex:none}
   .opts{overflow:visible}
   .qcol-r .izoh{max-height:none}
 }
