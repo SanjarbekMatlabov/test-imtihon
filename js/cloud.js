@@ -20,12 +20,21 @@ var lastSync = 0;
 var dirty = false;
 var timer = null;
 
-function enabled() { return !!(CFG.url && CFG.anonKey); }
+/* Supabase sozlamalar sahifasidan URL ba'zan "/rest/v1" bilan ko'chiriladi.
+   Faqat loyiha manzili kerak, qolganini o'zimiz qo'shamiz. */
+function baseUrl() {
+  return String(CFG.url || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/(rest|auth)\/v1$/i, '');
+}
+function enabled() { return !!(baseUrl() && CFG.anonKey); }
 function signedIn() { return !!(auth && auth.token); }
 function email() { return auth ? auth.email : ''; }
 function status() {
   return { enabled: enabled(), signedIn: signedIn(), email: email(),
-           busy: busy, error: lastErr, lastSync: lastSync, dirty: dirty };
+           busy: busy, error: lastErr, lastSync: lastSync, dirty: dirty,
+           needConfirm: needConfirm };
 }
 
 /* --- saqlangan sessiya --- */
@@ -46,7 +55,7 @@ function api(path, opts) {
   var h = { 'apikey': CFG.anonKey, 'Content-Type': 'application/json' };
   if (opts.auth && auth) h['Authorization'] = 'Bearer ' + auth.token;
   if (opts.headers) for (var k in opts.headers) h[k] = opts.headers[k];
-  return fetch(CFG.url.replace(/\/+$/, '') + path, {
+  return fetch(baseUrl() + path, {
     method: opts.method || 'GET',
     headers: h,
     body: opts.body ? JSON.stringify(opts.body) : undefined
@@ -83,19 +92,21 @@ function ensureToken() {
 }
 
 /* --- hisob amallari --- */
+var needConfirm = false;     // pochtani tasdiqlash kutilmoqda
+
 function signUp(mail, pass) {
-  busy = true; lastErr = ''; onChange();
+  busy = true; lastErr = ''; needConfirm = false; onChange();
   return api('/auth/v1/signup', { method: 'POST', body: { email: mail, password: pass } })
     .then(function (d) {
-      // tasdiqlash yoqilgan bo'lsa token kelmaydi — darhol kirishga urinamiz
       if (d && d.access_token) { setSession(d); return sync(); }
-      return signIn(mail, pass);
+      // token kelmadi — loyihada pochta tasdiqlash yoqilgan
+      needConfirm = true;
     })
     .catch(fail).then(done);
 }
 
 function signIn(mail, pass) {
-  busy = true; lastErr = ''; onChange();
+  busy = true; lastErr = ''; needConfirm = false; onChange();
   return api('/auth/v1/token?grant_type=password', {
     method: 'POST', body: { email: mail, password: pass }
   }).then(function (d) { setSession(d); return sync(); })

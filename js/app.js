@@ -733,6 +733,19 @@ function acctRefresh() {
 
 var acctMode = 'in';     // 'in' yoki 'up'
 
+/* Supabase xatolari inglizcha keladi — eng ko'p uchraydiganini tarjima qilamiz */
+function acctErrText(e) {
+  var s = String(e || '');
+  if (/email not confirmed/i.test(s))        return T('errNotConfirmed');
+  if (/invalid login credentials/i.test(s))  return T('errBadLogin');
+  if (/already registered|already exists/i.test(s)) return T('errExists');
+  if (/password.*(6|short|least)/i.test(s))  return T('errShortPass');
+  if (/email address|valid email|invalid email/i.test(s)) return T('errBadEmail');
+  if (/rate limit|too many/i.test(s))        return T('errTooMany');
+  if (/failed to fetch|networkerror/i.test(s)) return T('errNetwork');
+  return s;
+}
+
 function account() {
   if (!window.Cloud || !Cloud.enabled()) return;
   acctMode = 'in';
@@ -750,7 +763,7 @@ function renderAcct() {
     body =
       '<div class="acct-row"><span>' + esc(T('acctEmail')) + '</span><b>' + esc(s.email) + '</b></div>' +
       '<div class="acct-row"><span>' + esc(T('acctLast')) + '</span><b>' + esc(when) + '</b></div>' +
-      (s.error ? '<div class="acct-err">' + esc(s.error) + '</div>' : '') +
+      (s.error ? '<div class="acct-err">' + esc(acctErrText(s.error)) + '</div>' : '') +
       '<div class="modal-acts">' +
         '<button class="btn ghost" onclick="App.acctOut()">' + esc(T('acctSignOut')) + '</button>' +
         '<button class="btn" onclick="App.acctSync()"' + (s.busy ? ' disabled' : '') + '>' +
@@ -767,7 +780,8 @@ function renderAcct() {
       '<input class="acct-in" id="acctPass" type="password" ' +
         'autocomplete="' + (acctMode === 'in' ? 'current-password' : 'new-password') + '" ' +
         'placeholder="' + esc(T('acctPass')) + '">' +
-      (s.error ? '<div class="acct-err">' + esc(s.error) + '</div>' : '') +
+      (s.needConfirm ? '<div class="acct-ok">' + esc(T('acctConfirm')) + '</div>' : '') +
+      (s.error ? '<div class="acct-err">' + esc(acctErrText(s.error)) + '</div>' : '') +
       '<div class="modal-acts">' +
         '<button class="btn ghost" onclick="App.askNo()">' + esc(T('no')) + '</button>' +
         '<button class="btn" onclick="App.acctGo()"' + (s.busy ? ' disabled' : '') + '>' +
@@ -861,7 +875,10 @@ window.App = {
     var m = (el('acctMail') || {}).value || '', p = (el('acctPass') || {}).value || '';
     if (!m || !p) return;
     var fn = acctMode === 'in' ? Cloud.signIn : Cloud.signUp;
-    fn(m.trim(), p).then(function (s) { if (s.signedIn && !s.error) { askNo(); home(); } });
+    fn(m.trim(), p).then(function (s) {
+      if (s.signedIn && !s.error) { askNo(); home(); }
+      else renderAcct();          // xato yoki "pochtani tasdiqlang" xabarini ko'rsatamiz
+    });
     renderAcct();
   },
   acctSync: function () { Cloud.sync().then(function () { home(); }); renderAcct(); },

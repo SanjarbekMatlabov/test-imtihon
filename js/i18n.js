@@ -63,6 +63,28 @@ var STR = {
   acctSyncing:    { l: 'Sinxronlanmoqda…', c: 'Синхронланмоқда…', r: 'Синхронизация…' },
   acctWait:       { l: 'Kuting…', c: 'Кутинг…', r: 'Подождите…' },
   acctLast:       { l: 'Oxirgi sinxron', c: 'Охирги синхрон', r: 'Последняя синхронизация' },
+  acctConfirm:    { l: 'Pochtangizga tasdiqlash xati yuborildi. Havolani bosing, so‘ng shu yerdan kiring.',
+                    c: 'Почтангизга тасдиқлаш хати юборилди. Ҳаволани босинг, сўнг шу ердан киринг.',
+                    r: 'На почту отправлено письмо. Перейдите по ссылке, затем войдите здесь.' },
+
+  /* Supabase xatolarining tushunarli tarjimasi */
+  errNotConfirmed:{ l: 'Pochta hali tasdiqlanmagan. Xatdagi havolani bosing.',
+                    c: 'Почта ҳали тасдиқланмаган. Хатдаги ҳаволани босинг.',
+                    r: 'Почта ещё не подтверждена. Перейдите по ссылке из письма.' },
+  errBadLogin:    { l: 'Pochta yoki parol noto‘g‘ri.', c: 'Почта ёки парол нотўғри.', r: 'Неверная почта или пароль.' },
+  errExists:      { l: 'Bu pochta allaqachon ro‘yxatdan o‘tgan. «Kirish» ni tanlang.',
+                    c: 'Бу почта аллақачон рўйхатдан ўтган. «Кириш» ни танланг.',
+                    r: 'Эта почта уже зарегистрирована. Выберите «Войти».' },
+  errShortPass:   { l: 'Parol kamida 6 ta belgidan iborat bo‘lsin.',
+                    c: 'Парол камида 6 та белгидан иборат бўлсин.',
+                    r: 'Пароль должен быть не короче 6 символов.' },
+  errBadEmail:    { l: 'Pochta manzili noto‘g‘ri.', c: 'Почта манзили нотўғри.', r: 'Неверный адрес почты.' },
+  errTooMany:     { l: 'Juda ko‘p urinish. Bir oz kutib qayta urining.',
+                    c: 'Жуда кўп уриниш. Бир оз кутиб қайта уриниб кўринг.',
+                    r: 'Слишком много попыток. Подождите и попробуйте снова.' },
+  errNetwork:     { l: 'Internet bilan aloqa yo‘q. Keyinroq o‘zi sinxronlanadi.',
+                    c: 'Интернет билан алоқа йўқ. Кейинроқ ўзи синхронланади.',
+                    r: 'Нет связи с интернетом. Синхронизируется позже.' },
 
   secExam:        { l: 'Imtihon rejimlari', c: 'Имтиҳон режимлари', r: 'Режимы экзамена' },
 

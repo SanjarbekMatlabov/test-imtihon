@@ -6,8 +6,8 @@
    qurilmaning o'zida saqlanadi, hisob tugmasi ko'rinmaydi. */
 window.CLOUD_CONFIG = {
   // Masalan: 'https://abcdefghijklm.supabase.co'
-  url: '',
+  url: 'https://zjdccpeupznlzvvbczpv.supabase.co',
   // "anon public" kalit. U ochiq kalit — brauzerda turishi normal,
   // ma'lumotni himoya qiladigan narsa bu kalit emas, RLS qoidalari.
-  anonKey: ''
+  anonKey: 'sb_publishable_QkQQV5mvA02wnDlBboVZ1A_CEXHMyfl'
 };
