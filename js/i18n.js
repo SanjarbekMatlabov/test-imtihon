@@ -46,6 +46,24 @@ var STR = {
                     c: 'Ғилдирак ёки икки бармоқ билан катталаштиринг · судраб суринг · Esc — ёпиш',
                     r: 'Колесо или два пальца — масштаб · перетаскивание — сдвиг · Esc — закрыть' },
 
+  /* ---------- hisob va sinxronizatsiya ---------- */
+  acctTitle:      { l: 'Hisob', c: 'Ҳисоб', r: 'Аккаунт' },
+  acctOffP:       { l: 'Kiring — progressingiz barcha qurilmalarda bir xil bo‘ladi. Telefonda ishlaganingiz kompyuterda ham ko‘rinadi.',
+                    c: 'Киринг — прогрессингиз барча қурилмаларда бир хил бўлади. Телефонда ишлаганингиз компьютерда ҳам кўринади.',
+                    r: 'Войдите — прогресс станет одинаковым на всех устройствах. Что решили на телефоне, увидите и на компьютере.' },
+  acctOnP:        { l: 'Progress avtomatik saqlanmoqda. Boshqa qurilmada ham shu hisobga kiring.',
+                    c: 'Прогресс автоматик сақланмоқда. Бошқа қурилмада ҳам шу ҳисобга киринг.',
+                    r: 'Прогресс сохраняется автоматически. На другом устройстве войдите в тот же аккаунт.' },
+  acctSignIn:     { l: 'Kirish', c: 'Кириш', r: 'Войти' },
+  acctSignUp:     { l: 'Ro‘yxatdan o‘tish', c: 'Рўйхатдан ўтиш', r: 'Регистрация' },
+  acctSignOut:    { l: 'Chiqish', c: 'Чиқиш', r: 'Выйти' },
+  acctEmail:      { l: 'Pochta', c: 'Почта', r: 'Почта' },
+  acctPass:       { l: 'Parol', c: 'Парол', r: 'Пароль' },
+  acctSyncNow:    { l: 'Sinxronlash', c: 'Синхронлаш', r: 'Синхронизировать' },
+  acctSyncing:    { l: 'Sinxronlanmoqda…', c: 'Синхронланмоқда…', r: 'Синхронизация…' },
+  acctWait:       { l: 'Kuting…', c: 'Кутинг…', r: 'Подождите…' },
+  acctLast:       { l: 'Oxirgi sinxron', c: 'Охирги синхрон', r: 'Последняя синхронизация' },
+
   secExam:        { l: 'Imtihon rejimlari', c: 'Имтиҳон режимлари', r: 'Режимы экзамена' },
 
   modeDrill:      { l: 'Tezkor mashq', c: 'Тезкор машқ', r: 'Блиц' },

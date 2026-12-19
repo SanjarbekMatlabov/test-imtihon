@@ -1,5 +1,5 @@
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = 'yhq-shell-' + VERSION;
 const IMG = 'yhq-img';
 
@@ -8,10 +8,12 @@ const SHELL_FILES = [
   './index.html',
   './manifest.json',
   './css/style.css',
+  './js/config.js',
   './js/icons.js',
   './js/i18n.js',
   './js/srs.js',
   './js/zoom.js',
+  './js/cloud.js',
   './js/pwa.js',
   './js/app.js',
   './data/questions.js',

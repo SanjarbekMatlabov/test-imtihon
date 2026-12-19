@@ -92,6 +92,26 @@ img{max-width:100%;display:block}
 .tday-plan.off{color:var(--accent)}
 .tday-plan svg{flex:0 0 auto}
 
+/* ---------- hisob ---------- */
+.chip.acct{display:inline-flex;align-items:center;gap:6px}
+.chip.acct.on{color:var(--txt);border-color:var(--ok-solid)}
+.chip.acct span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.acct.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.acct-tabs{display:flex;gap:6px;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:14px}
+.acct-tabs button{flex:1;padding:8px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.acct-tabs button.on{background:var(--accent);color:#1a1205}
+.acct-in{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:11px 13px;font:inherit;font-size:14px;margin-bottom:9px}
+.acct-in:focus{outline:none;border-color:var(--accent)}
+.acct-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;text-align:left}
+.acct-row span{color:var(--muted)}
+.acct-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-err{background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad);
+  border-radius:9px;padding:9px 12px;font-size:12.5px;margin:4px 0 10px;text-align:left;line-height:1.45}
+
 /* ---------- rasmni kattalashtirish oynasi ---------- */
 body.zoom-open{overflow:hidden}
 .zoom{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;

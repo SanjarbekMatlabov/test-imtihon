@@ -53,10 +53,12 @@ function init(state, save) {
   }
 }
 
-/* --- javobni qayd qilish --- */
+/* --- javobni qayd qilish ---
+   Kartaning 4-maydoni — oxirgi o'zgarish vaqti (sekundlarda).
+   Qurilmalar o'rtasida birlashtirishda qaysi yozuv yangiroq ekanini shu belgilaydi. */
 function grade(qid, ok) {
   var s = S.srs, t = today();
-  var c = s.cards[qid] || [0, 0, 0];
+  var c = s.cards[qid] || [0, 0, 0, 0];
   if (ok) {
     c[0] = Math.min(c[0] + 1, MAX_BOX);
     c[1] = t + INT[c[0]];
@@ -65,6 +67,7 @@ function grade(qid, ok) {
     c[1] = t;                 // bugunoq qaytadan
     c[2] = (c[2] || 0) + 1;
   }
+  c[3] = Math.floor(Date.now() / 1000);
   s.cards[qid] = c;
   s.dayCount = (s.dayCount || 0) + 1;
   if (s.streak === 0 && s.dayCount === 1) s.streak = 1;   // birinchi kun

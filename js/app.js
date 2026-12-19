@@ -34,6 +34,11 @@ function load() {
 }
 function save() {
   try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+  if (window.Cloud) Cloud.touch();      // o'zgarishni bulutga yuborish navbatiga qo'yadi
+}
+/* bulutdan kelgan holatni yozishda qayta yuborish shart emas */
+function saveLocalOnly() {
+  try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
 }
 
 /* ---------------- yordamchilar ---------------- */
@@ -711,6 +716,74 @@ function todayPanel() {
 }
 function rateOf() { return S.exams ? Math.round(S.passed / S.exams * 100) : 0; }
 
+/* ---------------- hisob oynasi ----------------
+   Bir nechta qurilmada bir xil progress bo'lishi uchun. */
+function acctRefresh() {
+  var b = el('acctBtn');
+  if (!b || !window.Cloud) return;
+  if (!Cloud.enabled()) { b.classList.add('hide'); return; }
+  var s = Cloud.status();
+  b.classList.remove('hide');
+  b.classList.toggle('on', s.signedIn);
+  b.innerHTML = Ico.svg(s.busy ? 'sync' : s.signedIn ? 'user' : 'cloud', 16) +
+    '<span>' + esc(s.signedIn ? s.email.split('@')[0] : T('acctSignIn')) + '</span>';
+  b.classList.toggle('spin', s.busy);
+  if (el('acctBox')) renderAcct();          // oyna ochiq bo'lsa yangilaymiz
+}
+
+var acctMode = 'in';     // 'in' yoki 'up'
+
+function account() {
+  if (!window.Cloud || !Cloud.enabled()) return;
+  acctMode = 'in';
+  el('modal').classList.add('on');
+  renderAcct();
+}
+
+function renderAcct() {
+  var s = Cloud.status();
+  var box = el('modal');
+  var when = s.lastSync ? new Date(s.lastSync).toLocaleTimeString() : '—';
+
+  var body;
+  if (s.signedIn) {
+    body =
+      '<div class="acct-row"><span>' + esc(T('acctEmail')) + '</span><b>' + esc(s.email) + '</b></div>' +
+      '<div class="acct-row"><span>' + esc(T('acctLast')) + '</span><b>' + esc(when) + '</b></div>' +
+      (s.error ? '<div class="acct-err">' + esc(s.error) + '</div>' : '') +
+      '<div class="modal-acts">' +
+        '<button class="btn ghost" onclick="App.acctOut()">' + esc(T('acctSignOut')) + '</button>' +
+        '<button class="btn" onclick="App.acctSync()"' + (s.busy ? ' disabled' : '') + '>' +
+          Ico.svg('sync', 17) + esc(s.busy ? T('acctSyncing') : T('acctSyncNow')) + '</button>' +
+      '</div>';
+  } else {
+    body =
+      '<div class="acct-tabs">' +
+        '<button class="' + (acctMode === 'in' ? 'on' : '') + '" onclick="App.acctMode(\'in\')">' + esc(T('acctSignIn')) + '</button>' +
+        '<button class="' + (acctMode === 'up' ? 'on' : '') + '" onclick="App.acctMode(\'up\')">' + esc(T('acctSignUp')) + '</button>' +
+      '</div>' +
+      '<input class="acct-in" id="acctMail" type="email" autocomplete="email" ' +
+        'placeholder="' + esc(T('acctEmail')) + '">' +
+      '<input class="acct-in" id="acctPass" type="password" ' +
+        'autocomplete="' + (acctMode === 'in' ? 'current-password' : 'new-password') + '" ' +
+        'placeholder="' + esc(T('acctPass')) + '">' +
+      (s.error ? '<div class="acct-err">' + esc(s.error) + '</div>' : '') +
+      '<div class="modal-acts">' +
+        '<button class="btn ghost" onclick="App.askNo()">' + esc(T('no')) + '</button>' +
+        '<button class="btn" onclick="App.acctGo()"' + (s.busy ? ' disabled' : '') + '>' +
+          esc(s.busy ? T('acctWait') : acctMode === 'in' ? T('acctSignIn') : T('acctSignUp')) + '</button>' +
+      '</div>';
+  }
+
+  box.innerHTML =
+    '<div class="modal-box" id="acctBox" role="dialog" aria-modal="true">' +
+      '<div class="modal-ic">' + Ico.svg(s.signedIn ? 'user' : 'cloud', 30) + '</div>' +
+      '<h3>' + esc(T('acctTitle')) + '</h3>' +
+      '<p>' + esc(s.signedIn ? T('acctOnP') : T('acctOffP')) + '</p>' +
+      body +
+    '</div>';
+}
+
 /* mavzu kartochkalari — kichik halqa diagramma bilan */
 function topicCards() {
   return TOPICS.map(function (t) {
@@ -745,6 +818,7 @@ function setLang(l) {
     b.classList.toggle('on', b.dataset.lang === l);
   });
   setTheme(S.theme || 'dark');                  // mavzu tugmasi yozuvi ham yangilanadi
+  acctRefresh();                                // hisob tugmasi ham yangi tilga o'tadi
   ses ? renderExam() : home();
 }
 function setTheme(t) {
@@ -778,7 +852,20 @@ window.App = {
   start: start, answer: answer, go: go, next: next, home: home, quit: quit,
   randomExam: randomExam, askYes: askOk, askNo: askNo, restart: restart,
   setExam: function (v) { SRS.setExamDate(v); home(); },
-  setDaily: function (v) { SRS.setNewPerDay(+v); home(); }
+  setDaily: function (v) { SRS.setNewPerDay(+v); home(); },
+
+  /* hisob */
+  account: account,
+  acctMode: function (m) { acctMode = m; renderAcct(); },
+  acctGo: function () {
+    var m = (el('acctMail') || {}).value || '', p = (el('acctPass') || {}).value || '';
+    if (!m || !p) return;
+    var fn = acctMode === 'in' ? Cloud.signIn : Cloud.signUp;
+    fn(m.trim(), p).then(function (s) { if (s.signedIn && !s.error) { askNo(); home(); } });
+    renderAcct();
+  },
+  acctSync: function () { Cloud.sync().then(function () { home(); }); renderAcct(); },
+  acctOut: function () { Cloud.signOut(); askNo(); home(); }
 };
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -789,6 +876,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   if (window.I18N) I18N.set(S.lang || 'l');
   if (window.SRS) SRS.init(S, save);        // interval takrorlash tizimini ulaymiz
+  if (window.Cloud) {
+    // bulutdan kelgan holat mahalliy saqlanadi, lekin darhol qayta yuborilmaydi
+    Cloud.init(S, saveLocalOnly, function () { acctRefresh(); if (!ses) home(); });
+    acctRefresh();
+  }
   setTheme(S.theme || 'dark');
   setLang(S.lang || 'l');
   if (window.PWA) PWA.register();

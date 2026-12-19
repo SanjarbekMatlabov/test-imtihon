@@ -83,6 +83,92 @@ bosilsa sessiya umuman yaratilmaydi, taymer ishga tushmaydi. Imtihon davomida
 O'rgatuvchi rejimlarda (bilet, mavzu, marafon) tasdiq so'ralmaydi — u yerda taymer
 yo'q va statistika buzilmaydi.
 
+## Hisob va qurilmalararo sinxronizatsiya
+
+Telefon va kompyuterda bir xil progress bo'lishi uchun. Ishlatmasangiz ham ilova
+avvalgidek ishlayveradi — hisob tugmasi shunchaki ko'rinmaydi.
+
+### 1. Supabase loyihasi oching
+
+[supabase.com](https://supabase.com) da bepul ro'yxatdan o'ting va yangi loyiha
+yarating (Free tier bu ilova uchun ortig'i bilan yetadi).
+
+### 2. Jadval va himoya qoidalarini yarating
+
+Loyihangizda **SQL Editor** ni oching va quyidagini bir marta ishga tushiring:
+
+```sql
+create table if not exists public.progress (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.progress enable row level security;
+
+-- Har kim faqat o'z yozuvini ko'radi va o'zgartiradi
+create policy "o'z progressini o'qish"    on public.progress
+  for select using (auth.uid() = user_id);
+create policy "o'z progressini yozish"    on public.progress
+  for insert with check (auth.uid() = user_id);
+create policy "o'z progressini yangilash" on public.progress
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+```
+
+RLS (Row Level Security) yoqilgani muhim: usiz bir foydalanuvchi boshqasining
+ma'lumotini ko'ra olardi.
+
+### 3. Ikki qiymatni ko'chiring
+
+**Project Settings → API** bo'limidan oling va `js/config.js` ga qo'ying:
+
+```js
+window.CLOUD_CONFIG = {
+  url: 'https://xxxxxxxx.supabase.co',   // Project URL
+  anonKey: 'eyJhbGciOi...'               // anon public key
+};
+```
+
+`anon public` kalit ochiq kalit — brauzerda turishi normal. Ma'lumotni himoya
+qiladigan narsa bu kalit emas, yuqoridagi RLS qoidalari. **`service_role`
+kalitini hech qachon bu yerga qo'ymang.**
+
+### 4. Pochta tasdiqlashini sozlang
+
+**Authentication → Providers → Email** da "Confirm email" ni o'chirsangiz,
+ro'yxatdan o'tgan zahoti kirish mumkin bo'ladi. Yoqib qolsangiz, foydalanuvchi
+avval pochtasini tasdiqlashi kerak.
+
+### Qanday birlashtiradi
+
+Eng nozik joyi shu: bir qurilmada 200 ta, boshqasida 120 ta savol yechilgan
+bo'lsa, biri ikkinchisini o'chirib yubormasligi kerak.
+
+Har bir savol kartasida oxirgi o'zgarish vaqti saqlanadi. Birlashtirishda:
+
+| Nima | Qoida |
+|---|---|
+| Savol kartalari | har bir savol bo'yicha **yangiroq** yozuv olinadi |
+| Yechilgan / xatolar | o'sha savolning yangiroq manbasidan |
+| Imtihonlar, o'tganlar, ketma-ket kunlar | **maksimum** |
+| Bilet natijalari | har bir bilet bo'yicha maksimum |
+| Sozlamalar (til, imtihon sanasi, kunlik me'yor) | yangiroq qurilmanikidan |
+
+Natijada hech qanday progress yo'qolmaydi: 200 + 120 → 200 ta saqlanadi,
+ikkalasida ham bor savollar uchun yangiroq holat qoladi. Birlashtirish tartibga
+bog'liq emas va qayta-qayta bajarsa ham natija o'zgarmaydi.
+
+### Qachon sinxronlanadi
+
+- kirganda — darhol
+- javob berganingizdan 8 soniya keyin (har javobda emas, to'plab)
+- ilovani yopganda yoki fonga o'tkazganda
+- internet qaytganda
+- «Sinxronlash» tugmasi bilan qo'lda
+
+Oflaynda hammasi `localStorage` da ishlayveradi, internet paydo bo'lishi bilan
+o'zi yuboriladi.
+
 ## Telefonga ilova qilib o'rnatish (PWA)
 
 Loyiha PWA qilib sozlangan: telefonga o'rnatiladi, bosh ekranda o'z ikonkasi
@@ -229,6 +315,9 @@ index.html          — sahifa
 css/style.css       — dizayn (qorong'i/yorug' mavzu)
 js/app.js— butun mantiq
 js/srs.js           — interval takrorlash (Leitner), kunlik navbat va imtihon rejasi
+js/cloud.js         — hisob va qurilmalararo sinxronizatsiya (birlashtirish mantiqi)
+js/config.js        — Supabase URL va anon kalit (bo'sh — oflayn ishlaydi)
+js/zoom.js          — rasmni to'liq ekranda kattalashtirish
 js/icons.js         — SVG ikonkalar to'plami (emoji yo'q)
 data/questions.js   — 1260 savol, 3 til birlashtirilgan (3.3 MB)
 data/topics.js      — savol -> mavzu xaritasi (20 mavzu)

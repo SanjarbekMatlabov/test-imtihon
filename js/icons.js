@@ -64,6 +64,11 @@ var P = {
   // alanga — ketma-ket kunlar
   flame:    '<path d="M12 2.6c3.2 2.6 4.8 5.4 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-1.3.4-2.5 1.1-3.5.3 1.1 1 1.9 1.9 2.1-.3-2.4.6-5.1 1.8-7Z"/>',
 
+  /* --- hisob va sinxronizatsiya --- */
+  user:     '<circle cx="12" cy="8" r="3.9"/><path d="M4.6 20.4a7.4 7.4 0 0 1 14.8 0"/>',
+  cloud:    '<path d="M7.2 18.6a4.6 4.6 0 0 1 .6-9.2 6.2 6.2 0 0 1 11.7 1.9 3.9 3.9 0 0 1-1.1 7.3Z"/>',
+  sync:     '<path d="M20.4 11.4a8.4 8.4 0 0 0-14.6-4.6L3.6 9"/><path d="M3.6 12.6a8.4 8.4 0 0 0 14.6 4.6l2.2-2.2"/><path d="M3.6 4.4V9h4.6M20.4 19.6V15h-4.6"/>',
+
   /* --- rasmni kattalashtirish --- */
   plus:     '<path d="M12 5v14M5 12h14"/>',
   minus:    '<path d="M5 12h14"/>',
